@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>E-Modul Interaktif Dasar Pemrograman Python — PjBL SMK</title>
+  <link rel="stylesheet" href="styles.css" />
+  <!-- Mesin Eksekusi Python Client-Side (Skulpt) -->
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/skulpt@1.2.0/dist/skulpt-stdlib.js"></script>
+</head>
+<body>
+  <!-- =================================================================== -->
+  <!-- LAYAR 1: AKSES AWAL & PROFIL PENGGUNA                               -->
+  <!-- =================================================================== -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-hero">
+        <span class="auth-badge">E-MODUL INTERAKTIF • PjBL SMK</span>
+        <h1>Dasar Pemrograman Python untuk Siswa SMK</h1>
+        <p>Belajar logika algoritma dan praktik koding Python langsung di browser smartphone maupun komputer laboratorium tanpa instalasi.</p>
+        <ul class="auth-features">
+          <li>6 Bab &amp; 30 Sub-Materi Terstruktur</li>
+          <li>30 Cisco-Style Inline Python Sandbox</li>
+          <li>Penerjemah Pesan Error Bahasa Indonesia</li>
+          <li>Mini-Project PjBL Program Kasir Toko</li>
+          <li>Tanpa Instalasi &amp; Tanpa Tes Ujian</li>
+        </ul>
+      </div>
+      <div class="auth-form-wrap">
+        <h2>Masuk / Registrasi Cepat Siswa</h2>
+        <p class="auth-sub">Isi identitas singkat Anda untuk memulai sesi belajar mandiri (SMK Negeri 4 Malang).</p>
+        <form id="auth-form">
+          <div class="form-group">
+            <label for="inp-nama">Nama Lengkap</label>
+            <input id="inp-nama" type="text" placeholder="Contoh: Budi Santoso" required />
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="inp-absen">No. Absen</label>
+              <input id="inp-absen" type="text" placeholder="Contoh: 02" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-kelas">Kelas</label>
+              <input id="inp-kelas" type="text" value="X TKJ" required />
+            </div>
+          </div>
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="inp-username">Username</label>
+              <input id="inp-username" type="text" placeholder="budi_smk" required />
+            </div>
+            <div class="form-group">
+              <label for="inp-password">Kata Sandi</label>
+              <input id="inp-password" type="password" placeholder="******" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-success btn-block">Simpan &amp; Mulai Eksplorasi →</button>
+        </form>
+        <div class="auth-note">
+          <strong>Penyimpanan Lokal (localStorage):</strong> Identitas sesi, status 30 lab selesai, draf kode proyek, dan catatan refleksi disimpan otomatis di browser perangkat Anda.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================================================================== -->
+  <!-- APP SHELL (LAYAR 2 - LAYAR 6)                                       -->
+  <!-- =================================================================== -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button id="btn-menu-toggle" class="menu-toggle" aria-label="Buka Menu">☰</button>
+        <div>
+          <span class="brand-title">E-Modul Python SMK</span>
+          <span class="brand-sub">Project Based Learning • SMK Negeri 4 Malang</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="topbar-progress" class="progress-pill">0/30 Lab</span>
+        <span id="topbar-user" class="user-chip">Siswa</span>
+      </div>
+    </header>
+
+    <div id="sidebar-overlay" class="sidebar-overlay"></div>
+
+    <div class="app-layout">
+      <!-- Sidebar Drawer (HP) & Permanent Sidebar (Desktop) -->
+      <aside id="sidebar" class="sidebar">
+        <div class="nav-section-label">Menu Utama E-Modul</div>
+        <button class="nav-btn active" data-view="beranda">1. Beranda &amp; Peta Bab</button>
+        <button class="nav-btn" data-view="materi">2. Materi &amp; Lab Sandbox</button>
+        <button class="nav-btn" data-view="runner">3. Live Python Runner</button>
+        <button class="nav-btn" data-view="proyek">4. Mini-Project Kasir</button>
+        <button class="nav-btn" data-view="refleksi">5. Refleksi &amp; Glosarium</button>
+        <button class="nav-btn" data-view="profil">6. Profil &amp; Keluar</button>
+
+        <div class="sidebar-progress-box">
+          <strong style="font-size:0.86rem;color:var(--navy);">Progres Latihan Sandbox</strong>
+          <div class="progress-bar-track">
+            <div id="sidebar-progress-fill" class="progress-bar-fill"></div>
+          </div>
+          <small id="sidebar-progress-text">0 dari 30 Lab Mini selesai (0%)</small>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <!-- LAYAR 2: BERANDA & PETA 6 BAB -->
+        <section id="view-beranda" class="view-section">
+          <div class="page-header">
+            <h2>Beranda Belajar &amp; Peta 6 Bab Dasar Python</h2>
+            <p>Pilih bab untuk mempelajari konsep dan berlatih langsung pada 30 Inline Python Sandbox (Tanpa Tes Ujian).</p>
+          </div>
+          <div id="bab-grid" class="bab-grid"></div>
+          <div class="pjbl-cta-card">
+            <div>
+              <h3>Mini-Project PjBL: Program Kasir Toko Sederhana</h3>
+              <p>Terapkan variabel, <code>input()</code>, operator hitung, dan percabangan <code>if-else</code> dalam proyek nyata sesi 4 JP.</p>
+            </div>
+            <button id="btn-go-proyek" class="btn btn-warning">Buka Ruang Kerja Proyek →</button>
+          </div>
+        </section>
+
+        <!-- LAYAR 3: SUB-MATERI & CISCO-STYLE INLINE SANDBOX -->
+        <section id="view-materi" class="view-section hidden">
+          <div class="page-header">
+            <h2 id="materi-bab-heading">Bab 1: Pengenalan Algoritma &amp; Output</h2>
+            <p id="materi-bab-subjudul">Pelajari konsep bertahap lalu langsung coba kode Python di Inline Sandbox.</p>
+          </div>
+
+          <div id="bab-switcher" class="bab-switcher"></div>
+          <div id="sub-tabs" class="sub-tabs"></div>
+
+          <div id="pjbl-bab-banner" class="pjbl-banner"></div>
+
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <h3 id="sub-judul" style="color:var(--navy);font-size:1.15rem;"></h3>
+              <span id="sub-sumber" class="glosarium-cat"></span>
+            </div>
+            <div id="materi-body" class="materi-body"></div>
+
+            <!-- CISCO-STYLE INLINE LAB SANDBOX -->
+            <div class="sandbox-box">
+              <div class="sandbox-header">
+                <h4 id="lab-title">CISCO-STYLE INLINE LAB SANDBOX</h4>
+                <span id="lab-status-badge" class="status-badge">Belum Selesai</span>
+              </div>
+              <div class="sandbox-inner">
+                <div id="lab-scenario" class="sandbox-scenario"></div>
+                <div class="sandbox-grid">
+                  <div>
+                    <label style="font-size:0.82rem;font-weight:700;color:var(--navy);">Editor Kode Python:</label>
+                    <textarea id="lab-editor" class="code-editor" spellcheck="false"></textarea>
+                    <div id="lab-stdin-wrap" style="margin-top:8px;">
+                      <label style="font-size:0.8rem;font-weight:600;color:var(--muted);">Masukan Simulasi (stdin — 1 nilai per baris):</label>
+                      <textarea id="lab-stdin" class="stdin-input" placeholder="Opsional: isi jika kode memakai input()"></textarea>
+                    </div>
+                  </div>
+                  <div>
+                    <label style="font-size:0.82rem;font-weight:700;color:var(--navy);">Terminal Output:</label>
+                    <div id="lab-output" class="terminal-out">Tekan "Jalankan Sandbox" atau "Periksa Lab" untuk melihat hasil...</div>
+                    <div id="lab-error-box" class="error-translator-box hidden"></div>
+                    <div id="lab-pass-box" class="success-feedback-box hidden"></div>
+                  </div>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-lab-run" class="btn btn-success">▶ Jalankan Sandbox</button>
+                  <button id="btn-lab-check" class="btn btn-primary">✓ Periksa Lab</button>
+                  <button id="btn-lab-hint" class="btn btn-outline">💡 Petunjuk</button>
+                  <button id="btn-lab-reset" class="btn btn-outline">↺ Reset Kode</button>
+                </div>
+                <div id="lab-hint-box" class="hint-box hidden"></div>
+              </div>
+            </div>
+
+            <div class="btn-row" style="justify-content:space-between;margin-top:20px;padding-top:14px;border-top:1px solid var(--border);">
+              <button id="btn-sub-prev" class="btn btn-outline">← Sub-Materi Sebelumnya</button>
+              <button id="btn-sub-next" class="btn btn-primary">Sub-Materi Berikutnya →</button>
+            </div>
+          </div>
+
+          <div id="bab-extra-card" class="card">
+            <h3 style="color:var(--navy);font-size:1.05rem;margin-bottom:8px;">Rangkuman &amp; Contoh Kode Lengkap Bab</h3>
+            <p id="bab-rangkuman" style="font-size:0.92rem;margin-bottom:10px;"></p>
+            <pre id="bab-contoh-kode" class="terminal-out" style="color:#e2e8f0;min-height:auto;"></pre>
+          </div>
+        </section>
+
+        <!-- LAYAR 4: LIVE PYTHON RUNNER & ERROR TRANSLATOR -->
+        <section id="view-runner" class="view-section hidden">
+          <div class="page-header">
+            <h2>Live Python Runner &amp; Penerjemah Pesan Error Bahasa Indonesia</h2>
+            <p>Eksperimen kode Python secara bebas di browser. Jika terjadi kesalahan sintaks atau logika, sistem otomatis menerjemahkan pesan error ke bahasa Indonesia.</p>
+          </div>
+          <div class="card">
+            <div class="btn-row" style="margin-top:0;margin-bottom:14px;">
+              <button class="btn btn-outline btn-sm" data-preset="kasir">Contoh: Hitung Diskon</button>
+              <button class="btn btn-outline btn-sm" data-preset="error">Simulasi Error (Lupa Titik Dua :)</button>
+              <button class="btn btn-outline btn-sm" data-preset="loop">Contoh: Perulangan for</button>
+            </div>
+            <div class="sandbox-grid">
+              <div>
+                <label style="font-size:0.84rem;font-weight:700;color:var(--navy);">Editor Python Bebas:</label>
+                <textarea id="runner-editor" class="code-editor" style="min-height:250px;" spellcheck="false"></textarea>
+                <div style="margin-top:10px;">
+                  <label style="font-size:0.82rem;font-weight:600;color:var(--muted);">Masukan Simulasi (stdin — 1 nilai per baris):</label>
+                  <textarea id="runner-stdin" class="stdin-input" placeholder="Mouse Gaming&#10;120000"></textarea>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-runner-run" class="btn btn-success">▶ Jalankan Kode</button>
+                  <button id="btn-runner-clear" class="btn btn-outline">Bersihkan</button>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.84rem;font-weight:700;color:var(--navy);">Output Terminal:</label>
+                <div id="runner-output" class="terminal-out" style="min-height:160px;">Siap menjalankan kode Python...</div>
+                <div id="runner-error-box" class="error-translator-box hidden"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAYAR 5: MINI-PROJECT KASIR PjBL -->
+        <section id="view-proyek" class="view-section hidden">
+          <div class="page-header">
+            <h2>Ruang Kerja Mini-Project PjBL: Program Kasir Toko Sederhana</h2>
+            <p>Sintaks PjBL Tahap 4 &amp; 5 (Penyusunan &amp; Uji Proyek): Lengkapi program kasir lalu uji keempat komponen logikanya secara otomatis.</p>
+          </div>
+          <div class="card">
+            <div id="proyek-skenario" class="pjbl-banner" style="background:var(--purple-soft);border-color:#c4b5fd;"></div>
+            <div class="sandbox-grid">
+              <div>
+                <label style="font-size:0.84rem;font-weight:700;color:var(--navy);">Editor Proyek (# kasir_toko_smk.py):</label>
+                <textarea id="proyek-editor" class="code-editor" style="min-height:270px;" spellcheck="false"></textarea>
+                <div style="margin-top:10px;">
+                  <label style="font-size:0.82rem;font-weight:600;color:var(--muted);">Simulasi Input Transaksi (Baris 1: Barang, Baris 2: Harga, Baris 3: Jumlah):</label>
+                  <textarea id="proyek-stdin" class="stdin-input">Mouse
+50000
+3</textarea>
+                </div>
+                <div class="btn-row">
+                  <button id="btn-proyek-run" class="btn btn-success">▶ Jalankan Program</button>
+                  <button id="btn-proyek-eval" class="btn btn-primary">✓ Uji 4 Logika Proyek</button>
+                  <button id="btn-proyek-reset" class="btn btn-outline">↺ Reset Templat</button>
+                </div>
+              </div>
+              <div>
+                <label style="font-size:0.84rem;font-weight:700;color:var(--navy);">Terminal Struk Kasir:</label>
+                <div id="proyek-output" class="terminal-out" style="min-height:140px;">Tekan "Uji 4 Logika Proyek" untuk melihat struk dan umpan balik...</div>
+                <div id="proyek-error-box" class="error-translator-box hidden"></div>
+                <div style="margin-top:14px;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <strong style="font-size:0.9rem;color:var(--navy);">Umpan Balik Proyek:</strong>
+                    <span id="proyek-score-badge" class="status-badge" style="background:var(--navy);">0/4 Logika</span>
+                  </div>
+                  <ul id="proyek-checks" class="check-list"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- LAYAR 6: JURNAL REFLEKSI (PjBL TAHAP 6) & GLOSARIUM -->
+        <section id="view-refleksi" class="view-section hidden">
+          <div class="page-header">
+            <h2>Jurnal Refleksi Pengalaman Proyek (PjBL Tahap 6) &amp; Glosarium</h2>
+            <p>Catat pengalaman belajar Anda, isi angket kepraktisan Google Form di akhir sesi 4 JP, serta cari 39 istilah dasar Python.</p>
+          </div>
+          <div class="two-col-grid">
+            <div class="card">
+              <h3 style="color:var(--navy);margin-bottom:10px;">Jurnal Refleksi Belajar (PjBL Tahap 6)</h3>
+              <form id="refleksi-form">
+                <div class="form-group">
+                  <label for="ref-konsep">1. Konsep Python apa yang paling Anda kuasai hari ini?</label>
+                  <textarea id="ref-konsep" rows="3" placeholder="Contoh: Membuat program kasir menggunakan input(), operator *, dan percabangan if-else."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ref-kendala">2. Kendala / pesan error apa yang sempat muncul dan berhasil Anda atasi?</label>
+                  <textarea id="ref-kendala" rows="3" placeholder="Contoh: Sempat lupa titik dua (:) di akhir baris if, terbantu oleh penerjemah error Indonesia."></textarea>
+                </div>
+                <div class="form-group">
+                  <label for="ref-pengalaman">3. Bagaimana pengalaman Anda memakai Inline Sandbox di HP/PC?</label>
+                  <textarea id="ref-pengalaman" rows="3" placeholder="Contoh: Sangat praktis karena bisa langsung coba kode tanpa install software."></textarea>
+                </div>
+                <button type="submit" class="btn btn-success">Simpan Catatan Refleksi</button>
+                <span id="ref-saved-msg" style="margin-left:10px;font-size:0.84rem;color:var(--emerald);font-weight:700;"></span>
+              </form>
+
+              <div class="gform-box">
+                <h4>Angket Kepraktisan Respon Siswa (Google Form)</h4>
+                <p>Setelah menyelesaikan materi dan Mini-Project Kasir PjBL, silakan isi angket kepraktisan (20 butir) melalui tautan Google Form berikut:</p>
+                <a id="gform-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Angket Google Form →</a>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="color:var(--navy);margin-bottom:10px;">Glosarium Istilah Python (<span id="glosarium-count">39</span> Istilah)</h3>
+              <div class="form-group" style="margin-bottom:8px;">
+                <input id="glosarium-search" type="text" placeholder="Cari istilah (misal: integer, type casting, sep, loop...)" />
+              </div>
+              <div id="glosarium-list" class="glosarium-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MENU 6: PROFIL & KELUAR -->
+        <section id="view-profil" class="view-section hidden">
+          <div class="page-header">
+            <h2>Profil Pengguna &amp; Pengaturan Sesi Lokal</h2>
+            <p>Informasi akun lokal Anda yang tersimpan pada browser (localStorage).</p>
+          </div>
+          <div class="card" style="max-width:600px;">
+            <div id="profil-details" style="margin-bottom:16px;font-size:0.95rem;line-height:1.9;"></div>
+            <div class="btn-row">
+              <button id="btn-logout" class="btn btn-outline">Ganti Profil / Keluar</button>
+              <button id="btn-reset-all" class="btn btn-danger">Reset Semua Progres Lokal</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="data_materi.js"></script>
+  <script src="python_engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
