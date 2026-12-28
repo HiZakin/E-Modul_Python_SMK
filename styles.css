@@ -115,7 +115,46 @@ body {
 }
 
 .auth-form-wrap {
-  padding: 36px 32px;
+  padding: 32px 32px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  background: #f1f5f9;
+  padding: 5px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.auth-tab.active {
+  background: #fff;
+  color: var(--navy);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.auth-error {
+  background: var(--red-soft);
+  border: 1.5px solid #fca5a5;
+  color: #b91c1c;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  margin-bottom: 14px;
 }
 
 .auth-form-wrap h2 {
@@ -584,58 +623,106 @@ body {
 
 .materi-body h4 {
   color: var(--navy);
-  margin: 14px 0 6px;
+  margin: 18px 0 8px;
   font-size: 1.02rem;
+  background: #f8fafc;
+  border-left: 4px solid var(--blue);
+  padding: 7px 12px;
+  border-radius: 0 8px 8px 0;
 }
 
 .materi-body p {
-  margin-bottom: 10px;
-  font-size: 0.95rem;
+  margin-bottom: 11px;
+  font-size: 0.96rem;
+  color: #334155;
+  line-height: 1.72;
 }
 
 .materi-body ul,
 .materi-body ol {
-  margin: 0 0 12px 22px;
+  margin: 0 0 14px 22px;
   font-size: 0.94rem;
+  color: #334155;
+  display: grid;
+  gap: 5px;
+}
+
+.materi-body .pjbl-box {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 1px solid #bae6fd;
+  border-left: 4px solid #0284c7;
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin: 12px 0;
 }
 
 .materi-body code {
   background: #f1f5f9;
   color: #be123c;
-  padding: 2px 5px;
+  padding: 2px 6px;
   border-radius: 5px;
   font-family: "Consolas", "Courier New", monospace;
-  font-size: 0.88em;
+  font-size: 0.87em;
 }
 
 .materi-body pre {
   background: var(--code-bg);
   color: var(--code-text);
-  padding: 12px 14px;
+  padding: 13px 15px;
   border-radius: 10px;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   font-family: "Consolas", "Courier New", monospace;
   font-size: 0.88rem;
+  line-height: 1.5;
   margin: 10px 0 14px;
+  border: 1px solid #1e293b;
+}
+
+.table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 12px 0 16px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
 }
 
 .materi-body table {
   width: 100%;
   border-collapse: collapse;
-  margin: 12px 0 16px;
+  margin: 0;
   font-size: 0.88rem;
 }
 
 .materi-body th,
 .materi-body td {
-  border: 1px solid #cbd5e1;
-  padding: 8px 10px;
+  border-bottom: 1px solid #e2e8f0;
+  border-right: 1px solid #e2e8f0;
+  padding: 9px 12px;
   text-align: left;
+  vertical-align: top;
+}
+
+.materi-body th:last-child,
+.materi-body td:last-child {
+  border-right: none;
+}
+
+.materi-body tr:last-child td {
+  border-bottom: none;
+}
+
+.materi-body tbody tr:nth-child(even) {
+  background: #f8fafc;
 }
 
 .materi-body th {
-  background: #f1f5f9;
-  color: var(--navy);
+  background: var(--navy);
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
 }
 
 /* ---------- INLINE SANDBOX & CODE RUNNER ---------- */
@@ -708,6 +795,9 @@ body {
   border: 1.5px solid #334155;
   resize: vertical;
   tab-size: 4;
+  white-space: pre;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .stdin-input {
@@ -871,8 +961,32 @@ body {
 
 /* ---------- RESPONSIVE MOBILE (< 860px) ---------- */
 @media (max-width: 860px) {
+  .auth-screen {
+    padding: 12px;
+    align-items: flex-start;
+  }
   .auth-card {
     grid-template-columns: 1fr;
+    border-radius: 16px;
+  }
+  .auth-hero {
+    padding: 18px 18px 16px;
+    gap: 8px;
+  }
+  .auth-hero h1 {
+    font-size: 1.2rem;
+  }
+  .auth-hero p {
+    font-size: 0.84rem;
+  }
+  .auth-features {
+    display: none;
+  }
+  .auth-form-wrap {
+    padding: 18px 16px 20px;
+  }
+  .auth-tabs {
+    margin-bottom: 14px;
   }
   .menu-toggle {
     display: inline-flex;
@@ -895,7 +1009,37 @@ body {
   .main-content {
     margin-left: 0;
     max-width: 100%;
-    padding: 16px 14px 40px;
+    padding: 14px 10px 36px;
+  }
+  .card {
+    padding: 14px 12px;
+  }
+  .sandbox-inner {
+    padding: 12px 10px;
+  }
+  .sandbox-header {
+    padding: 10px 12px;
+  }
+  .code-editor {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    padding: 10px 11px;
+    min-height: 170px;
+  }
+  .terminal-out {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    padding: 10px 11px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .materi-body pre {
+    font-size: 0.8rem;
+    padding: 10px 11px;
+  }
+  .materi-body table {
+    min-width: 460px;
+    font-size: 0.82rem;
   }
   .sandbox-grid,
   .two-col-grid,

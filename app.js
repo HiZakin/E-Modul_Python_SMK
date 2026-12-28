@@ -5,18 +5,20 @@
 (function () {
   "use strict";
 
-  const STORAGE_KEY = "emodul_python_smk_pjbl_v2";
+  const ACCOUNTS_KEY = "emodul_python_smk_accounts_v2";
+  const SESSION_KEY = "emodul_python_smk_session_v2";
   const DATA = window.EMODUL_DATA;
   const ENGINE = window.PythonTestEngine;
 
-  // State aplikasi (disimpan otomatis di localStorage)
-  let state = loadState();
+  // State aplikasi per akun (disimpan otomatis di localStorage)
+  let accounts = loadAccounts();
+  let currentUsername = loadSession();
+  let state = getActiveAccountState();
   let activeBabIdx = 0;
   let activeSubIdx = 0;
 
-  function defaultState() {
+  function emptyProgress() {
     return {
-      user: null,
       completedLabs: {},
       labDrafts: {},
       proyekDraft: "",
@@ -29,19 +31,43 @@
     };
   }
 
-  function loadState() {
+  function defaultState() {
+    return Object.assign({ user: null }, emptyProgress());
+  }
+
+  function loadAccounts() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      return Object.assign(defaultState(), JSON.parse(raw));
+      const raw = localStorage.getItem(ACCOUNTS_KEY);
+      return raw ? JSON.parse(raw) : {};
     } catch (e) {
-      return defaultState();
+      return {};
     }
+  }
+
+  function loadSession() {
+    try {
+      return localStorage.getItem(SESSION_KEY) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function getActiveAccountState() {
+    if (currentUsername && accounts[currentUsername]) {
+      return Object.assign(defaultState(), accounts[currentUsername]);
+    }
+    return defaultState();
   }
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (currentUsername) {
+        accounts[currentUsername] = state;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        localStorage.setItem(SESSION_KEY, currentUsername);
+      } else {
+        localStorage.removeItem(SESSION_KEY);
+      }
     } catch (e) {
       // Abaikan jika storage penuh/mode privat
     }
@@ -122,8 +148,23 @@
   }
 
   // ---------- LAYAR 1: AKSES AWAL & PROFIL ----------
+  function setAuthMode(mode) {
+    const isLogin = mode === "login";
+    $("tab-login").classList.toggle("active", isLogin);
+    $("tab-register").classList.toggle("active", !isLogin);
+    $("login-form").classList.toggle("hidden", !isLogin);
+    $("register-form").classList.toggle("hidden", isLogin);
+    $("auth-error").classList.add("hidden");
+    $("auth-error").textContent = "";
+  }
+
+  function showAuthError(msg) {
+    $("auth-error").textContent = msg;
+    $("auth-error").classList.remove("hidden");
+  }
+
   function showAppOrAuth() {
-    if (state.user && state.user.nama) {
+    if (currentUsername && state.user && state.user.nama) {
       $("auth-screen").classList.add("hidden");
       $("app-shell").classList.remove("hidden");
       updateProgressUI();
@@ -131,6 +172,8 @@
     } else {
       $("auth-screen").classList.remove("hidden");
       $("app-shell").classList.add("hidden");
+      const hasAnyAccount = Object.keys(accounts).length > 0;
+      setAuthMode(hasAnyAccount ? "login" : "register");
     }
   }
 
@@ -207,10 +250,17 @@
       `${escapeHtml(bab.pjblTahap1)}<br>` +
       `<span style="color:#78350f;font-size:0.85rem;">${escapeHtml(bab.pjblTahap3)}</span>`;
 
-    // Konten Sub-Materi
+    // Konten Sub-Materi + bungkus tabel agar bisa di-scroll horizontal di HP
     $("sub-judul").textContent = `Sub-Materi ${sub.kodeSub} — ${sub.judulSub}`;
     $("sub-sumber").textContent = sub.sumberBadge || "Materi Python SMK";
-    $("materi-body").innerHTML = sub.kontenHTML || "";
+    const materiEl = $("materi-body");
+    materiEl.innerHTML = sub.kontenHTML || "";
+    materiEl.querySelectorAll("table").forEach((tbl) => {
+      const wrap = document.createElement("div");
+      wrap.className = "table-scroll";
+      tbl.parentNode.insertBefore(wrap, tbl);
+      wrap.appendChild(tbl);
+    });
 
     // Inline Lab Sandbox
     const labId = lab.id;
@@ -316,16 +366,54 @@
     enableTabIndent($("runner-editor"));
     enableTabIndent($("proyek-editor"));
 
-    // Layar 1 Auth
-    $("auth-form").addEventListener("submit", (e) => {
+    // Layar 1 Auth (Tab Masuk & Daftar Akun Baru)
+    $("tab-login").addEventListener("click", () => setAuthMode("login"));
+    $("tab-register").addEventListener("click", () => setAuthMode("register"));
+
+    $("login-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      state.user = {
-        nama: $("inp-nama").value.trim(),
-        absen: $("inp-absen").value.trim(),
-        kelas: $("inp-kelas").value.trim(),
-        username: $("inp-username").value.trim()
-      };
+      const uname = $("login-username").value.trim().toLowerCase();
+      const pwd = $("login-password").value;
+      const acc = accounts[uname];
+      if (!acc) {
+        showAuthError("Username belum terdaftar. Silakan buat akun melalui tab Daftar Akun Baru.");
+        return;
+      }
+      if (acc.password !== pwd) {
+        showAuthError("Kata sandi tidak sesuai. Silakan periksa kembali.");
+        return;
+      }
+      currentUsername = uname;
+      state = getActiveAccountState();
       saveState();
+      $("login-form").reset();
+      showAppOrAuth();
+    });
+
+    $("register-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const nama = $("inp-nama").value.trim();
+      const absen = $("inp-absen").value.trim();
+      const kelas = $("inp-kelas").value.trim();
+      const unameRaw = $("inp-username").value.trim();
+      const uname = unameRaw.toLowerCase();
+      const pwd = $("inp-password").value;
+
+      if (!uname) {
+        showAuthError("Username tidak boleh kosong.");
+        return;
+      }
+      if (accounts[uname]) {
+        showAuthError("Username sudah terdaftar. Silakan masuk melalui tab Masuk.");
+        return;
+      }
+      currentUsername = uname;
+      state = Object.assign(defaultState(), {
+        user: { nama, absen, kelas, username: unameRaw },
+        password: pwd
+      });
+      saveState();
+      $("register-form").reset();
       showAppOrAuth();
     });
 
@@ -527,16 +615,24 @@
 
     // Profil & Reset
     $("btn-logout").addEventListener("click", () => {
-      state.user = null;
+      // Simpan progres akun terakhir lalu keluarkan sesi tanpa menghapus akun
       saveState();
+      currentUsername = null;
+      localStorage.removeItem(SESSION_KEY);
+      state = defaultState();
       showAppOrAuth();
     });
 
     $("btn-reset-all").addEventListener("click", () => {
-      if (confirm("Reset seluruh progres lab, draf kode, dan profil lokal?")) {
-        localStorage.removeItem(STORAGE_KEY);
-        state = defaultState();
-        showAppOrAuth();
+      if (confirm("Reset seluruh progres lab, draf kode, dan catatan refleksi pada akun ini?")) {
+        if (currentUsername && accounts[currentUsername]) {
+          const keptUser = state.user;
+          const keptPwd = state.password;
+          state = Object.assign(defaultState(), { user: keptUser, password: keptPwd });
+          saveState();
+          updateProgressUI();
+          renderProfilView();
+        }
       }
     });
   }

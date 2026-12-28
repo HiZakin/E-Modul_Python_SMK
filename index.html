@@ -28,37 +28,61 @@
         </ul>
       </div>
       <div class="auth-form-wrap">
-        <h2>Masuk / Registrasi Cepat Siswa</h2>
-        <p class="auth-sub">Isi identitas singkat Anda untuk memulai sesi belajar mandiri (SMK Negeri 4 Malang).</p>
-        <form id="auth-form">
+        <div class="auth-tabs" role="tablist">
+          <button type="button" id="tab-login" class="auth-tab active">Masuk</button>
+          <button type="button" id="tab-register" class="auth-tab">Daftar Akun Baru</button>
+        </div>
+
+        <div id="auth-error" class="auth-error hidden"></div>
+
+        <!-- Form Masuk (Sudah Punya Akun) -->
+        <form id="login-form">
+          <h2>Masuk ke E-Modul</h2>
+          <p class="auth-sub">Gunakan username dan kata sandi yang sudah Anda daftarkan sebelumnya.</p>
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <input id="login-username" type="text" autocomplete="username" required />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Kata Sandi</label>
+            <input id="login-password" type="password" autocomplete="current-password" required />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Masuk ke E-Modul →</button>
+        </form>
+
+        <!-- Form Daftar Akun Baru -->
+        <form id="register-form" class="hidden">
+          <h2>Registrasi Siswa Baru</h2>
+          <p class="auth-sub">Isi identitas Anda untuk membuat akun lokal dan memulai sesi belajar.</p>
           <div class="form-group">
             <label for="inp-nama">Nama Lengkap</label>
-            <input id="inp-nama" type="text" placeholder="Contoh: Budi Santoso" required />
+            <input id="inp-nama" type="text" required />
           </div>
           <div class="form-grid-2">
             <div class="form-group">
               <label for="inp-absen">No. Absen</label>
-              <input id="inp-absen" type="text" placeholder="Contoh: 02" required />
+              <input id="inp-absen" type="text" required />
             </div>
             <div class="form-group">
               <label for="inp-kelas">Kelas</label>
-              <input id="inp-kelas" type="text" value="X TKJ" required />
+              <input id="inp-kelas" type="text" required />
             </div>
           </div>
           <div class="form-grid-2">
             <div class="form-group">
               <label for="inp-username">Username</label>
-              <input id="inp-username" type="text" placeholder="budi_smk" required />
+              <input id="inp-username" type="text" autocomplete="username" required />
             </div>
             <div class="form-group">
               <label for="inp-password">Kata Sandi</label>
-              <input id="inp-password" type="password" placeholder="******" required />
+              <input id="inp-password" type="password" autocomplete="new-password" required />
             </div>
           </div>
-          <button type="submit" class="btn btn-success btn-block">Simpan &amp; Mulai Eksplorasi →</button>
+          <button type="submit" class="btn btn-success btn-block">Daftar &amp; Mulai Eksplorasi →</button>
         </form>
+
         <div class="auth-note">
-          <strong>Penyimpanan Lokal (localStorage):</strong> Identitas sesi, status 30 lab selesai, draf kode proyek, dan catatan refleksi disimpan otomatis di browser perangkat Anda.
+          <strong>Penyimpanan Lokal (localStorage):</strong> Akun, status 30 lab selesai, draf kode proyek, dan catatan refleksi disimpan otomatis di browser perangkat Anda.
         </div>
       </div>
     </div>
