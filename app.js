@@ -428,6 +428,7 @@
     document.querySelectorAll(".nav-btn").forEach((btn) => {
       btn.addEventListener("click", () => switchView(btn.getAttribute("data-view")));
     });
+    $("topbar-user").addEventListener("click", () => switchView("profil"));
     $("btn-go-proyek").addEventListener("click", () => switchView("proyek"));
 
     // Layar 3: Inline Sandbox

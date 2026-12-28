@@ -226,65 +226,121 @@ body {
   left: 0;
   right: 0;
   height: var(--topbar-h);
-  background: var(--navy);
+  background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 58%, #1d4ed8 100%);
+  border-bottom: 2px solid rgba(250, 204, 21, 0.55);
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 18px;
+  padding: 0 20px;
   z-index: 40;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.18);
 }
 
 .topbar-left {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(250, 204, 21, 0.25));
+  border: 1.5px solid rgba(250, 204, 21, 0.65);
+  color: #fde047;
+  font-family: "Consolas", "Courier New", monospace;
+  font-weight: 800;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: 0.04em;
 }
 
 .menu-toggle {
   display: none;
-  background: rgba(255, 255, 255, 0.15);
-  border: none;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   width: 38px;
   height: 38px;
-  border-radius: 9px;
+  border-radius: 10px;
   cursor: pointer;
+  flex-shrink: 0;
 }
 
 .brand-title {
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 800;
+  font-size: 1.02rem;
   letter-spacing: 0.01em;
+  display: block;
+  line-height: 1.2;
 }
 
 .brand-sub {
-  font-size: 0.75rem;
-  color: #bfdbfe;
+  font-size: 0.74rem;
+  color: #cbd5e1;
   display: block;
+  line-height: 1.2;
+  margin-top: 2px;
 }
 
 .topbar-right {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
 .progress-pill {
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.42);
+  border: 1px solid rgba(250, 204, 21, 0.45);
   color: #fde047;
   padding: 5px 12px;
   border-radius: 999px;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.progress-pill::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+  display: inline-block;
 }
 
 .user-chip {
-  font-size: 0.85rem;
-  color: #e0f2fe;
+  font-size: 0.83rem;
+  font-family: inherit;
+  color: #f8fafc;
   font-weight: 600;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  padding: 6px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.user-chip:hover {
+  background: rgba(255, 255, 255, 0.22);
 }
 
 .app-layout {
@@ -994,6 +1050,20 @@ body {
     justify-content: center;
   }
   .user-chip {
+    display: none;
+  }
+  .topbar {
+    padding: 0 12px;
+  }
+  .brand-logo {
+    width: 32px;
+    height: 32px;
+    font-size: 0.82rem;
+  }
+  .brand-title {
+    font-size: 0.94rem;
+  }
+  .brand-sub {
     display: none;
   }
   .sidebar {
